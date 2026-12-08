@@ -34,7 +34,7 @@
       "source": "/(.*)",
       "destination": {
         "service": "client",
-        "path": "/index.html"
+        "path": "/"
       }
     }
   ]
