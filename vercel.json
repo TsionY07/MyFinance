@@ -19,6 +19,20 @@
       }
     },
     {
+      "source": "/login",
+      "destination": {
+        "service": "client",
+        "path": "/login.html"
+      }
+    },
+    {
+      "source": "/register",
+      "destination": {
+        "service": "client",
+        "path": "/register.html"
+      }
+    },
+    {
       "source": "/assets/(.*)",
       "destination": {
         "service": "client"
