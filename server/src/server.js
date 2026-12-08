@@ -46,6 +46,14 @@ app.use(cors({
   },
 }))
 app.use(express.json())
+app.use(async (_req, _res, next) => {
+  try {
+    await initializeDatabase()
+    next()
+  } catch (error) {
+    next(error)
+  }
+})
 app.use(session({
   store: new PgSession({
     pool,
