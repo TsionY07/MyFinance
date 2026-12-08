@@ -1,0 +1,969 @@
+MYFINANCE
+Personal Finance & Expense Management System
+SOFTWARE REQUIREMENTS SPECIFICATION& SYSTEM DESIGN DOCUMENT
+Version 1.0Full-Stack Portfolio ProjectReact Â· Node.js Â· Express.js Â· PostgreSQL
+Project requirements and technical design
+
+Document Information
+Field
+Details
+Project
+MyFinance
+Document
+Software Requirements Specification (SRS) and System Design
+Version
+1.0
+Application type
+Full-stack personal finance web application
+Recommended stack
+React + Vite, Node.js + Express, PostgreSQL
+Primary audience
+Developer, technical mentor, portfolio reviewers
+
+Table of Contents
+1. Project Overview
+2. Functional Requirements
+3. Non-Functional Requirements
+4. System Architecture
+5. Database Design
+6. REST API Design
+7. Development Roadmap
+8. Implementation Best Practices
+9. Testing Strategy
+10. Deployment and GitHub Preparation
+11. Acceptance Checklist
+12. Final Project Definition
+
+1. Project Overview
+1.1 Introduction
+MyFinance is a personal finance and expense management system designed to help individuals monitor financial activities, manage income and expenses, create budgets, track savings goals, and understand spending habits. It provides a centralized platform for recording transactions, organizing financial activities, monitoring budgets, and generating useful financial reports.
+1.2 Problem Statement
+Many individuals struggle to manage finances effectively because they lack a centralized system for tracking income and expenses. Manual tracking through notebooks or spreadsheets can be time-consuming and makes it difficult to identify spending patterns and control budgets. MyFinance addresses these challenges through an organized, secure, and user-friendly platform.
+1.3 Project Objectives
+Provide secure user registration and authentication.
+Allow users to record and manage income and expenses.
+Organize transactions into customizable categories.
+Support multiple financial accounts.
+Allow users to create and monitor budgets.
+Generate financial summaries and reports.
+Help users monitor savings goals.
+Protect users' financial information.
+Provide a responsive and accessible interface.
+1.4 Target Users
+Students managing monthly allowances.
+Employees tracking salaries and expenses.
+Freelancers managing irregular income.
+Individuals planning monthly budgets.
+People interested in improving financial habits.
+2. Functional Requirements
+2.1 User Account Management
+ID
+Requirement
+Description
+FR-01
+Registration
+Users can create accounts using name, email, and password.
+FR-02
+Login
+Registered users can securely authenticate.
+FR-03
+Logout
+Users can terminate their sessions.
+FR-04
+Password recovery
+Users can request password-reset links.
+FR-05
+Password reset
+Users can reset passwords using valid, expiring tokens.
+FR-06
+Profile management
+Users can update personal information.
+FR-07
+Password management
+Users can change passwords.
+FR-08
+Account deletion
+Users can delete accounts and associated personal data.
+
+Implementation notes: hash passwords using bcrypt or Argon2; use secure sessions or carefully implemented tokens; enforce unique email addresses; never expose password hashes; require reauthentication for sensitive actions such as account deletion.
+2.2 Income and Expense Management
+ID
+Requirement
+Description
+FR-09
+Add expense
+Record expenses with amount, category, date, account, and description.
+FR-10
+Add income
+Record salary, allowance, freelance income, and other income.
+FR-11
+Edit transaction
+Modify existing transactions.
+FR-12
+Delete transaction
+Delete transactions with confirmation.
+FR-13
+Transaction history
+Display financial activities chronologically.
+FR-14
+Search transactions
+Search by description and relevant fields.
+FR-15
+Filter transactions
+Filter by category, date, amount, account, and type.
+FR-16
+Transaction details
+Display complete transaction information.
+FR-17
+Transfers
+Record transfers between personal accounts without counting them as income or expenses.
+
+Suggested Categories
+Expense categories
+Income categories
+Food
+Salary
+Transportation
+Freelance
+Education
+Allowance
+Shopping
+Business
+Housing
+Gifts
+Healthcare
+Other income
+Entertainment
+
+Utilities
+
+Other expenses
+
+
+Users should be able to create, edit, and delete custom categories. A category's type must match the type of transaction that uses it.
+2.3 Budget Management
+ID
+Requirement
+Description
+FR-18
+Create budget
+Set overall or category-specific spending limits.
+FR-19
+Edit budget
+Modify budget limits.
+FR-20
+Budget monitoring
+Calculate actual spending against budgets.
+FR-21
+Budget alerts
+Notify users when they approach or exceed limits.
+FR-22
+Budget history
+Display previous budget periods.
+FR-23
+Multiple budgets
+Support weekly, monthly, and yearly budgets.
+
+Calculations:
+Remaining Budget = Budget Limit âˆ’ Actual Spending
+Budget Usage (%) = (Actual Spending Ã· Budget Limit) Ã— 100
+Handle a zero budget limit safely; do not divide by zero.
+2.4 Dashboard
+Total income and expenses for the selected period.
+Net income and account balances.
+Recent transactions.
+Monthly financial summaries.
+Spending by category.
+Income-versus-expense charts.
+Budget progress.
+Savings-goal progress.
+2.5 Financial Reports and Analytics
+ID
+Requirement
+Description
+FR-24
+Monthly reports
+Generate monthly financial summaries.
+FR-25
+Category reports
+Analyze spending by category.
+FR-26
+Income reports
+Analyze income sources.
+FR-27
+Spending trends
+Compare activities across periods.
+FR-28
+Custom reports
+Generate reports for custom date ranges.
+FR-29
+Export reports
+Export information to CSV and PDF.
+FR-30
+Savings analysis
+Calculate savings and savings rates.
+
+Net Income = Total Income âˆ’ Total Expenses
+Savings Rate (%) = (Net Income Ã· Total Income) Ã— 100
+If total income is zero, display the savings rate as unavailable rather than dividing by zero.
+2.6 Financial Goals
+Create savings goals and set target amounts.
+Set target dates and track progress.
+Record contributions and update progress.
+Mark completed goals and view goal history.
+Example: Save ETB 20,000 for purchasing a laptop.
+2.7 Data Security and Privacy
+Password hashing using bcrypt or Argon2.
+Secure authentication and session management.
+Ownership-based authorization on every financial data query.
+Server-side input validation.
+Parameterized SQL queries to prevent SQL injection.
+HTTPS and secure cookies in production.
+Rate limiting on authentication endpoints.
+CSRF protection when using cookie-based authentication.
+Safe error messages that do not expose internal details.
+Database backup and recovery procedures.
+Account deletion and personal data export.
+Critical rule: hiding another user's records in React is not security. The backend must enforce ownership for every transaction, budget, category, account, and report query.
+3. Non-Functional Requirements
+Requirement
+Expected behavior
+Performance
+Common dashboard and transaction requests should respond quickly.
+Reliability
+Financial records should be stored consistently and recoverably.
+Security
+Unauthorized users must not access financial information.
+Usability
+Navigation and financial information should be easy to understand.
+Responsiveness
+Support desktop, tablet, and mobile screens.
+Scalability
+Allow additional users and features as the product grows.
+Maintainability
+Use modular frontend and backend architecture.
+Availability
+Provide reliable access through production hosting.
+
+4. System Architecture
+4.1 Architecture Overview
+MyFinance uses a three-tier architecture:
+Layer
+Recommended technology
+Responsibilities
+Presentation
+React + Vite, React Router, Axios, Zustand/Context API
+Display UI, handle interactions, manage client state, call APIs, show charts.
+Application
+Node.js, Express.js, Zod, middleware, controllers, services
+Handle HTTP requests, authenticate users, validate data, execute business logic, perform calculations.
+Data
+PostgreSQL, node-postgres (pg)
+Store users, accounts, transactions, categories, budgets, goals, and notifications; enforce integrity.
+
+4.2 Request Flow Example
+The user enters a food expense of ETB 200 in the React interface.
+React performs basic client-side validation and sends an API request.
+Express receives the request and checks authentication.
+Validation middleware verifies the amount, date, category, and transaction type.
+The service checks account and category ownership and saves the transaction.
+PostgreSQL stores the record.
+The backend returns a consistent response.
+React updates the transaction list and dashboard.
+4.3 Recommended Technology Stack
+Layer
+Technology
+Purpose
+Frontend
+React + Vite
+User interface
+Styling
+CSS or Tailwind CSS
+Responsive design
+Routing
+React Router
+Navigation
+HTTP client
+Axios
+API communication
+State management
+Zustand or Context API
+Shared application state
+Backend
+Node.js
+Server runtime
+Framework
+Express.js
+REST API development
+Validation
+Zod
+Request validation
+Database
+PostgreSQL
+Relational data storage
+Database driver
+node-postgres (pg)
+Database communication
+Authentication
+Express sessions + bcrypt
+Account security
+Charts
+Recharts
+Financial visualization
+Testing
+Vitest + Supertest
+Automated testing
+API testing
+Postman
+Endpoint verification
+Version control
+Git + GitHub
+Source code management
+
+PostgreSQL is recommended because financial records have clear relationships and benefit from constraints, indexes, and ACID transactions. Use NUMERIC(14,2) for monetary values rather than floating-point database types.
+4.4 Suggested Project Folder Structure
+myfinance/â”œâ”€â”€ client/â”‚   â”œâ”€â”€ public/â”‚   â””â”€â”€ src/â”‚       â”œâ”€â”€ assets/â”‚       â”œâ”€â”€ components/â”‚       â”‚   â”œâ”€â”€ common/â”‚       â”‚   â”œâ”€â”€ dashboard/â”‚       â”‚   â”œâ”€â”€ transactions/â”‚       â”‚   â””â”€â”€ budgets/â”‚       â”œâ”€â”€ pages/â”‚       â”‚   â”œâ”€â”€ Login.jsxâ”‚       â”‚   â”œâ”€â”€ Register.jsxâ”‚       â”‚   â”œâ”€â”€ Dashboard.jsxâ”‚       â”‚   â”œâ”€â”€ Transactions.jsxâ”‚       â”‚   â”œâ”€â”€ Budgets.jsxâ”‚       â”‚   â”œâ”€â”€ Reports.jsxâ”‚       â”‚   â””â”€â”€ Settings.jsxâ”‚       â”œâ”€â”€ services/â”‚       â”œâ”€â”€ store/â”‚       â”œâ”€â”€ hooks/â”‚       â”œâ”€â”€ context/â”‚       â”œâ”€â”€ layouts/â”‚       â”œâ”€â”€ utils/â”‚       â”œâ”€â”€ App.jsxâ”‚       â””â”€â”€ main.jsxâ”œâ”€â”€ server/â”‚   â”œâ”€â”€ src/â”‚   â”‚   â”œâ”€â”€ config/â”‚   â”‚   â”œâ”€â”€ controllers/â”‚   â”‚   â”œâ”€â”€ routes/â”‚   â”‚   â”œâ”€â”€ services/â”‚   â”‚   â”œâ”€â”€ middleware/â”‚   â”‚   â”œâ”€â”€ validators/â”‚   â”‚   â”œâ”€â”€ utils/â”‚   â”‚   â””â”€â”€ server.jsâ”‚   â”œâ”€â”€ db/â”‚   â”‚   â”œâ”€â”€ schema.sqlâ”‚   â”‚   â”œâ”€â”€ migrations/â”‚   â”‚   â””â”€â”€ seeds/â”‚   â”œâ”€â”€ tests/â”‚   â”œâ”€â”€ .envâ”‚   â””â”€â”€ package.jsonâ”œâ”€â”€ README.mdâ”œâ”€â”€ .gitignoreâ””â”€â”€ package.json
+4.5 Architecture Principles
+Routes define API paths and attach middleware.
+Controllers coordinate request and response handling.
+Services contain business logic.
+Database access should be organized and parameterized.
+Centralize error handling and validation.
+Keep frontend components reusable and focused.
+5. Database Design
+The initial database design contains eight main tables. Authentication sessions, password-reset tokens, receipts, and audit logs can be added as supporting tables.
+5.1 users
+Column
+Data type
+Description
+id
+UUID
+Primary key
+full_name
+VARCHAR
+User's full name
+email
+VARCHAR
+Unique email
+password_hash
+TEXT
+Hashed password
+created_at
+TIMESTAMPTZ
+Registration date
+updated_at
+TIMESTAMPTZ
+Last update
+
+5.2 accounts
+Column
+Data type
+Description
+id
+UUID
+Primary key
+user_id
+UUID
+Foreign key to users
+name
+VARCHAR
+Account name
+account_type
+VARCHAR
+Cash, bank, savings
+currency
+CHAR(3)
+ETB, USD, etc.
+opening_balance
+NUMERIC(14,2)
+Starting balance
+created_at
+TIMESTAMPTZ
+Creation date
+
+5.3 categories
+Column
+Data type
+Description
+id
+UUID
+Primary key
+user_id
+UUID
+Owner; nullable for system categories
+name
+VARCHAR
+Category name
+type
+VARCHAR
+Income or expense
+icon
+VARCHAR
+Category icon
+color
+VARCHAR
+Display color
+created_at
+TIMESTAMPTZ
+Creation date
+
+5.4 transactions
+Column
+Data type
+Description
+id
+UUID
+Primary key
+user_id
+UUID
+Foreign key to users
+account_id
+UUID
+Source account
+category_id
+UUID
+Category; nullable for transfers
+type
+VARCHAR
+Income, expense, transfer
+amount
+NUMERIC(14,2)
+Transaction amount
+description
+TEXT
+Description
+transaction_date
+DATE
+Transaction date
+destination_account_id
+UUID
+Destination account for transfers
+created_at
+TIMESTAMPTZ
+Creation date
+updated_at
+TIMESTAMPTZ
+Last update
+
+5.5 budgets
+Column
+Data type
+Description
+id
+UUID
+Primary key
+user_id
+UUID
+Foreign key to users
+category_id
+UUID
+Optional category reference
+account_id
+UUID
+Optional account scope
+name
+VARCHAR
+Budget name
+amount
+NUMERIC(14,2)
+Budget limit
+period
+VARCHAR
+Weekly, monthly, yearly
+start_date
+DATE
+Start date
+end_date
+DATE
+End date
+
+5.6 financial_goals
+Column
+Data type
+Description
+id
+UUID
+Primary key
+user_id
+UUID
+Foreign key to users
+title
+VARCHAR
+Goal name
+target_amount
+NUMERIC(14,2)
+Target amount
+current_amount
+NUMERIC(14,2)
+Current progress
+deadline
+DATE
+Target date
+status
+VARCHAR
+Active, completed, paused
+created_at
+TIMESTAMPTZ
+Creation date
+
+5.7 recurring_transactions
+Column
+Data type
+Description
+id
+UUID
+Primary key
+user_id
+UUID
+Foreign key to users
+account_id
+UUID
+Account reference
+category_id
+UUID
+Category reference
+type
+VARCHAR
+Income or expense
+amount
+NUMERIC(14,2)
+Recurring amount
+frequency
+VARCHAR
+Weekly, monthly, yearly
+next_due_date
+DATE
+Next scheduled date
+end_date
+DATE
+Optional ending date
+is_active
+BOOLEAN
+Active status
+
+5.8 notifications
+Column
+Data type
+Description
+id
+UUID
+Primary key
+user_id
+UUID
+Foreign key to users
+title
+VARCHAR
+Notification title
+message
+TEXT
+Notification content
+type
+VARCHAR
+Budget, transaction, reminder
+is_read
+BOOLEAN
+Read status
+created_at
+TIMESTAMPTZ
+Creation date
+
+5.9 Database Relationships
+One user can own many accounts.
+One user can create many transactions.
+One user can create many categories and budgets.
+One user can create many financial goals and recurring transactions.
+One category can classify many transactions.
+One account can contain many transactions.
+One user can receive many notifications.
+5.10 Database Design Rules
+Use UUID primary keys and foreign keys for relationships.
+Use NUMERIC for monetary amounts.
+Use TIMESTAMPTZ for timestamps and DATE for transaction dates.
+Index frequently queried columns such as user_id, transaction_date, and category_id.
+Add constraints for positive amounts and valid transaction types.
+Use database transactions for transfers between accounts.
+Verify ownership of categories and accounts before inserting transactions.
+Do not delete referenced categories without a safe reassignment or archival strategy.
+Store currency per account and never add different currencies without conversion.
+Transfer integrity: a transfer must debit the source account and credit the destination account atomically. It must not be counted as income or expense.
+6. REST API Design
+Base URL: /api/v1
+6.1 Authentication Endpoints
+Method
+Endpoint
+Purpose
+POST
+/auth/register
+Create account
+POST
+/auth/login
+Authenticate user
+POST
+/auth/logout
+End session
+GET
+/auth/me
+Get current user
+POST
+/auth/forgot-password
+Request password reset
+POST
+/auth/reset-password
+Reset password
+PATCH
+/auth/change-password
+Change password
+
+6.2 Transaction Endpoints
+Method
+Endpoint
+Purpose
+GET
+/transactions
+List transactions
+POST
+/transactions
+Create transaction
+GET
+/transactions/:id
+Get transaction details
+PATCH
+/transactions/:id
+Update transaction
+DELETE
+/transactions/:id
+Delete transaction
+
+Supported query parameters can include type, categoryId, accountId, startDate, endDate, search, page, and limit.
+6.3 Additional Endpoints
+Resource
+Endpoints
+Accounts
+GET, POST, PATCH, DELETE /accounts
+Categories
+GET, POST, PATCH, DELETE /categories
+Budgets
+GET, POST, PATCH, DELETE /budgets
+Goals
+GET, POST, PATCH, DELETE /goals
+Reports
+GET /reports/summary, /reports/monthly, /reports/categories
+Notifications
+GET /notifications; PATCH /notifications/:id/read
+
+6.4 Response Standards
+Successful response example:
+{  "success": true,  "message": "Transaction created successfully",  "data": {    "id": "transaction-uuid",    "type": "expense",    "amount": "200.00",    "description": "Lunch"  }}
+Error response example:
+{  "success": false,  "message": "Validation failed",  "errors": {    "amount": "Amount must be greater than zero"  }}
+6.5 HTTP Status Codes
+Code
+Meaning
+200
+Successful request
+201
+Resource created
+204
+Successfully deleted
+400
+Invalid request
+401
+Not authenticated
+403
+Not authorized
+404
+Resource not found
+409
+Conflict
+422
+Validation error
+500
+Internal server error
+
+7. Development Roadmap
+Develop MyFinance incrementally. Complete and test each milestone before moving to the next.
+PHASE 1 â€” MVP DEVELOPMENT
+Milestone 1: Project Setup and Authentication
+Create React frontend using Vite.
+Create Node.js backend using Express.
+Connect PostgreSQL and configure environment variables.
+Create initial database schema and migrations.
+Implement registration, login, logout, and session management.
+Implement password recovery and protected routes.
+Deliverable: Users can register, log in, and access a protected dashboard.
+Milestone 2: Transaction Management
+Implement financial accounts.
+Create income and expense forms.
+Implement transaction create, read, update, and delete operations.
+Create category management.
+Implement transaction history, search, filtering, and pagination.
+Deliverable: Users can manage their financial records.
+Milestone 3: Dashboard and Financial Summary
+Display total income and expenses.
+Calculate net income and account balances.
+Display recent transactions.
+Create income-versus-expense charts.
+Create category spending charts.
+Add monthly and yearly filters.
+Deliverable: Users can understand their financial situation from one dashboard.
+Milestone 4: Budget Management
+Create overall and category-specific budgets.
+Implement budget editing and deletion.
+Calculate spending against budgets.
+Display remaining budget and progress indicators.
+Implement spending-limit alerts.
+Deliverable: Users can create budgets and monitor spending.
+PHASE 2 â€” COMPLETE PRODUCT
+Milestone 5: Reports and Financial Goals
+Create monthly and yearly reports.
+Add category spending analysis and custom date ranges.
+Export reports to CSV and PDF.
+Implement savings goals and progress tracking.
+Deliverable: Users can analyze financial history and work toward savings targets.
+Milestone 6: Recurring Transactions and Notifications
+Add recurring income and expenses.
+Support weekly, monthly, and yearly schedules.
+Generate due transactions automatically.
+Create in-app notifications and upcoming-payment reminders.
+Notify users when budgets approach their limits.
+Deliverable: Routine financial activities and reminders are automated.
+PHASE 3 â€” ADVANCED FEATURES
+Milestone 7: Receipt Scanning
+Allow receipt image uploads.
+Store files securely.
+Extract text using OCR.
+Suggest transaction amounts, dates, and categories.
+Require user review and confirmation before creating a transaction.
+Deliverable: Users can turn reviewed receipt information into transactions.
+Milestone 8: Intelligent Financial Insights
+Detect unusual spending increases.
+Compare current and previous months.
+Identify frequently used categories.
+Calculate average daily and monthly spending.
+Generate rule-based budget suggestions and summaries.
+Deliverable: Users receive understandable, data-driven financial insights.
+Milestone 9: Production Readiness and Deployment
+Complete frontend, backend, and integration testing.
+Implement centralized error handling and rate limiting.
+Review database indexes and query performance.
+Configure production environment variables and HTTPS.
+Set up database backups.
+Write API documentation and deploy the application.
+Deliverable: A tested, documented, publicly accessible application.
+7.1 Roadmap Summary
+Milestone
+Main outcome
+Priority
+1
+Authentication and setup
+Critical
+2
+Transactions and categories
+Critical
+3
+Dashboard
+High
+4
+Budgets
+High
+5
+Reports and goals
+High
+6
+Recurring transactions
+Medium
+7
+Receipt scanning
+Advanced
+8
+Financial insights
+Advanced
+9
+Testing and deployment
+Critical
+
+The first five milestones form a strong portfolio-ready product. Milestones 6â€“8 add technical depth. Testing and deployment should be treated as continuous work, not postponed entirely until the final milestone.
+8. Implementation Best Practices
+8.1 Authentication
+Validate registration details and enforce unique email addresses.
+Hash passwords using bcrypt or Argon2.
+Store sessions in PostgreSQL when using server-side sessions.
+Use HTTP-only, Secure, and appropriate SameSite cookies in production.
+Protect backend routes with authentication middleware.
+Check ownership on every resource operation.
+Use single-use, expiring password-reset tokens.
+Regenerate sessions after login and invalidate them on logout.
+Apply rate limits to login and password-reset endpoints.
+Authentication proves who the user is; authorization determines which records that user can access. Both are required.
+8.2 Data Validation
+Validate all incoming data on the backend, even if the frontend also validates it.
+Use Zod schemas for request bodies and query parameters.
+Require positive monetary amounts and valid transaction types.
+Verify that accounts and categories belong to the authenticated user.
+Verify that category type matches transaction type.
+Validate dates and database value ranges.
+Use decimal-safe arithmetic or integer minor units for calculations; do not rely on binary floating-point for exact money calculations.
+8.3 API Design
+Use RESTful endpoint naming and version the API under /api/v1.
+Separate routes, controllers, services, and database access.
+Use consistent JSON response formats and correct HTTP status codes.
+Implement pagination and server-side filtering for transaction history.
+Use parameterized SQL queries.
+Centralize error handling.
+Do not expose secrets, SQL details, or stack traces in production.
+8.4 State Management
+Feature
+Recommended approach
+Login forms
+React useState
+Modal visibility
+React useState
+Current user
+Context API
+Transactions
+Zustand or Redux Toolkit
+Dashboard data
+API/server state
+Filters
+URL search parameters
+API requests
+Axios
+
+Keep local interface state local. Distinguish server state (data stored in PostgreSQL) from client state (temporary interface information). Avoid storing every application value globally.
+9. Testing Strategy
+Testing type
+What to test
+Suggested tool
+Unit testing
+Calculations and validation
+Vitest
+API testing
+Registration, login, CRUD
+Supertest
+Integration testing
+API and PostgreSQL interaction
+Vitest + test database
+Frontend testing
+Forms and components
+React Testing Library
+Manual API testing
+Endpoint behavior and responses
+Postman
+End-to-end testing
+Complete user workflows
+Playwright
+
+9.1 Essential Test Scenarios
+Authentication
+Register with valid details.
+Reject duplicate email addresses.
+Reject incorrect passwords.
+Prevent unauthenticated access.
+Verify password-reset expiration and single-use behavior.
+Transactions
+Create income and expenses successfully.
+Reject negative or invalid amounts.
+Reject invalid or mismatched categories.
+Prevent users from editing another user's transactions.
+Verify transaction filtering and pagination.
+Budgets
+Calculate spending correctly.
+Update progress after a transaction changes or is deleted.
+Handle budget periods and date boundaries.
+Detect exceeded budgets.
+Financial Calculations
+Verify total income and total expenses.
+Verify net income and savings rate.
+Verify account transfers do not count as income or expenses.
+Test zero-income and zero-budget cases.
+Verify totals when multiple currencies are present; never sum unlike currencies without conversion.
+10. Deployment and GitHub Preparation
+A professional portfolio project should be accessible online. GitHub stores source code; it does not automatically host the Express backend or PostgreSQL database.
+10.1 Deployment Structure
+Component
+Possible service
+Purpose
+Source code
+GitHub
+Version control, README, documentation, commit history.
+Frontend
+Vercel or Netlify
+Host the React application.
+Backend
+Render or another Node.js host
+Run the Express API.
+Database
+Neon or another managed PostgreSQL provider
+Managed PostgreSQL with backups and secure connections.
+
+Potential provider websites: https://github.com/ | https://vercel.com/ | https://www.netlify.com/ | https://render.com/ | https://neon.com/
+Free-tier availability, resource limits, and regional accessibility can change. Check current terms and test connectivity before choosing a provider.
+10.2 Environment Variables
+Example backend .env:
+PORT=5000NODE_ENV=developmentDATABASE_URL=your_postgresql_connection_stringSESSION_SECRET=your_long_random_secretCLIENT_URL=http://localhost:5173
+Never commit .env files to GitHub.
+Create .env.example with placeholder values.
+Use different secrets and database credentials in production.
+Configure CORS to allow only the deployed frontend origin.
+Use HTTPS and secure database connections in production.
+10.3 GitHub README Contents
+Project overview and problem statement.
+Features and screenshots.
+Technology stack.
+Architecture diagram and database ER diagram.
+Installation and local setup instructions.
+Environment variable documentation.
+API endpoint documentation.
+Testing instructions.
+Deployment link and known limitations.
+11. Portfolio Acceptance Checklist
+Authentication
+â˜  User registration and login
+â˜  Logout and protected routes
+â˜  Forgot and reset password
+â˜  Secure session management
+Financial management
+â˜  Create, edit, and delete transactions
+â˜  Income and expense categories
+â˜  Multiple financial accounts
+â˜  Transaction search and filtering
+â˜  Transfers between accounts
+Budgeting and reporting
+â˜  Create and manage budgets
+â˜  Automatic budget calculations
+â˜  Dashboard charts and summaries
+â˜  Monthly and yearly reports
+â˜  CSV or PDF export
+Engineering quality
+â˜  PostgreSQL relationships and constraints
+â˜  Secure REST API
+â˜  Backend validation and authorization
+â˜  Unit and integration tests
+â˜  Responsive user interface
+â˜  Production deployment
+Documentation
+â˜  Professional README
+â˜  Database ER diagram
+â˜  API documentation
+â˜  Screenshots and live demo
+â˜  Installation and setup instructions
+12. Final Project Definition
+12.1 Core Product
+MyFinance is a secure personal finance management platform that enables users to track income and expenses, manage financial accounts, plan budgets, monitor savings goals, and analyze financial behavior through reports and dashboards.
+12.2 MVP Deliverables
+Secure authentication.
+Financial accounts and categories.
+Income and expense management.
+Interactive dashboard.
+Budget management.
+Financial reports.
+Responsive design.
+Deployed application.
+12.3 Advanced Deliverables
+Recurring transactions.
+Automated notifications.
+Receipt scanning and OCR.
+Financial insights and spending analysis.
+12.4 Definition of Success
+MyFinance should operate as a complete financial product rather than a basic CRUD assignment. Its strongest portfolio qualities should be accurate financial calculations, secure data ownership, reliable database transactions, meaningful reporting, consistent API design, automated tests, professional documentation, and a working deployment.
+END OF DOCUMENT
