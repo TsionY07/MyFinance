@@ -33,17 +33,19 @@ const allowedOrigins = new Set([
   process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
 ].filter(Boolean))
 
-app.use(helmet())
-app.use(cors({
-  credentials: true,
-  origin(origin, callback) {
-    if (!origin || allowedOrigins.size === 0 || allowedOrigins.has(origin)) {
-      callback(null, true)
-      return
-    }
+if (isProduction) {
+  app.set('trust proxy', 1)
+}
 
-    callback(new Error('Origin not allowed'))
-  },
+app.use(helmet())
+app.use(cors((req, callback) => {
+  const origin = req.get('Origin')
+  const sameOrigin = origin === `${req.protocol}://${req.get('host')}`
+
+  callback(null, {
+    credentials: true,
+    origin: !origin || allowedOrigins.has(origin) || sameOrigin,
+  })
 }))
 app.use(express.json())
 app.use(async (_req, _res, next) => {
