@@ -16,7 +16,7 @@ import budgetRoutes from './routes/budget.routes.js'
 import reportRoutes from './routes/report.routes.js'
 import goalRoutes from './routes/goal.routes.js'
 
-const requiredEnv = ['DATABASE_URL', 'SESSION_SECRET', 'CLIENT_URL']
+const requiredEnv = ['DATABASE_URL', 'SESSION_SECRET']
 const missingEnv = requiredEnv.filter((name) => !process.env[name])
 
 if (missingEnv.length > 0) {
@@ -28,8 +28,23 @@ const port = Number(process.env.PORT || 5000)
 const isProduction = process.env.NODE_ENV === 'production'
 const PgSession = pgSessionFactory(session)
 
+const allowedOrigins = new Set([
+  process.env.CLIENT_URL,
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+].filter(Boolean))
+
 app.use(helmet())
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }))
+app.use(cors({
+  credentials: true,
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.size === 0 || allowedOrigins.has(origin)) {
+      callback(null, true)
+      return
+    }
+
+    callback(new Error('Origin not allowed'))
+  },
+}))
 app.use(express.json())
 app.use(session({
   store: new PgSession({
@@ -67,13 +82,25 @@ app.get('/api/v1/health', async (_req, res) => {
   }
 })
 
-async function startServer() {
-  const currentFile = fileURLToPath(import.meta.url)
-  const schemaPath = path.resolve(path.dirname(currentFile), '../db/schema.sql')
-  const schema = await fs.readFile(schemaPath, 'utf8')
+let initializationPromise
 
-  await pool.query(schema)
-  console.log('PostgreSQL schema initialized')
+export async function initializeDatabase() {
+  if (!initializationPromise) {
+    initializationPromise = (async () => {
+      const currentFile = fileURLToPath(import.meta.url)
+      const schemaPath = path.resolve(path.dirname(currentFile), '../db/schema.sql')
+      const schema = await fs.readFile(schemaPath, 'utf8')
+
+      await pool.query(schema)
+      console.log('PostgreSQL schema initialized')
+    })()
+  }
+
+  return initializationPromise
+}
+
+async function startServer() {
+  await initializeDatabase()
 
   app.listen(port, () => {
     console.log(`MyFinance API listening on http://localhost:${port}`)
@@ -86,9 +113,11 @@ app.use((err, _req, res, _next) => {
   res.status(status).json({ success: false, message: status === 500 ? 'An unexpected error occurred' : err.message })
 })
 
-startServer().catch((error) => {
-  console.error('Failed to initialize MyFinance:', error.message)
-  process.exit(1)
-})
+if (!process.env.VERCEL) {
+  startServer().catch((error) => {
+    console.error('Failed to initialize MyFinance:', error.message)
+    process.exit(1)
+  })
+}
 
 export default app
