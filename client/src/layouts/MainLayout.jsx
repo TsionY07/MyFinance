@@ -3,11 +3,11 @@ import { LayoutDashboard, ReceiptText, WalletCards, ChartNoAxesCombined, Target,
 import useAuth from '../hooks/useAuth.js'
 
 const navigation = [
-  { to: '/dashboard', label: 'Overview', icon: LayoutDashboard },
-  { to: '/transactions', label: 'Transactions', icon: ReceiptText },
-  { to: '/budgets', label: 'Budgets', icon: WalletCards },
-  { to: '/goals', label: 'Goals', icon: Target },
-  { to: '/reports', label: 'Reports', icon: ChartNoAxesCombined },
+  { to: '/dashboard', label: 'Overview', mobileLabel: 'Home', icon: LayoutDashboard },
+  { to: '/transactions', label: 'Transactions', mobileLabel: 'Trans.', icon: ReceiptText },
+  { to: '/budgets', label: 'Budgets', mobileLabel: 'Budget', icon: WalletCards },
+  { to: '/goals', label: 'Goals', mobileLabel: 'Goals', icon: Target },
+  { to: '/reports', label: 'Reports', mobileLabel: 'Reports', icon: ChartNoAxesCombined },
 ]
 
 export default function MainLayout() {
@@ -43,8 +43,8 @@ export default function MainLayout() {
       <aside className="sidebar">
         <div className="brand"><span className="brand-mark">M</span><span>MyFinance</span></div>
         <nav className="primary-nav" aria-label="Primary navigation">
-          {navigation.map(({ to, label, icon: Icon }) => (
-            <NavLink key={to} to={to} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+          {navigation.map(({ to, label, mobileLabel, icon: Icon }) => (
+            <NavLink key={to} to={to} aria-label={label} title={label} data-mobile-label={mobileLabel} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
               <Icon size={19} strokeWidth={1.8} /><span>{label}</span>
             </NavLink>
           ))}
