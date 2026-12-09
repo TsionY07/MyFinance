@@ -33,7 +33,6 @@ export default function Login() {
 				<div className="brand auth-brand"><span className="brand-mark">M</span><span>MyFinance</span></div>
 				<h1>Welcome back</h1>
 				<p>Sign in to your MyFinance account.</p>
-				<p className="auth-security-note">MyFinance is a budgeting app, not a bank sign-in. Use only your unique MyFinance password—never your bank, email, or Google password.</p>
 				{error && <div className="form-error" role="alert">{error}</div>}
 				<label>Email address<input type="email" autoComplete="email" required value={values.email} onChange={(event) => setValues({ ...values, email: event.target.value })} /></label>
 				<label>Password<input type="password" autoComplete="current-password" minLength="8" required value={values.password} onChange={(event) => setValues({ ...values, password: event.target.value })} /></label>
@@ -42,4 +41,4 @@ export default function Login() {
 			</form>
 		</main>
 	)
-}
+								   }
