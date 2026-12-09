@@ -4,7 +4,6 @@
 .auth-brand .brand-mark{background:#17382d;color:#dff06b}
 .auth-panel h1{margin:0;font-family:'Manrope',sans-serif;font-size:26px}
 .auth-panel>p{margin:7px 0 24px;color:#77837e}
-.auth-panel>p.auth-security-note{margin-top:-12px;padding:12px;border-left:3px solid #6e8f7e;border-radius:4px;background:#f2f6f2;color:#435148;font-size:13px;line-height:1.45}
 .auth-panel label{display:grid;gap:7px;margin:17px 0;color:#3b4942;font-size:14px;font-weight:600}
 .auth-panel input,.data-form input,.data-form select,.filter-bar input,.filter-bar select{min-width:0;height:42px;padding:0 11px;border:1px solid #d9e1dc;border-radius:6px;background:white;color:#18201d}
 .auth-panel input:focus,.data-form input:focus,.data-form select:focus,.filter-bar input:focus,.filter-bar select:focus{outline:2px solid #b5ce78;outline-offset:1px}
