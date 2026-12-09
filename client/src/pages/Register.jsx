@@ -32,7 +32,8 @@ export default function Register() {
 			<form className="auth-panel" onSubmit={handleSubmit}>
 				<div className="brand auth-brand"><span className="brand-mark">M</span><span>MyFinance</span></div>
 				<h1>Create your account</h1>
-				<p>Your finances, organized in one place.</p>
+				<p>Track your personal budget and finances in MyFinance.</p>
+				<p className="auth-security-note">Create a unique password for MyFinance. Never reuse your bank, email, or Google password.</p>
 				{error && <div className="form-error" role="alert">{error}</div>}
 				<label>Full name<input autoComplete="name" required maxLength="120" value={values.fullName} onChange={(event) => setValues({ ...values, fullName: event.target.value })} /></label>
 				<label>Email address<input type="email" autoComplete="email" required value={values.email} onChange={(event) => setValues({ ...values, email: event.target.value })} /></label>
