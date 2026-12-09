@@ -34,6 +34,8 @@
     flex-direction: row;
     align-items: stretch;
     gap: 4px;
+    border-top: 1px solid #315648;
+    box-shadow: 0 -8px 24px #10251d1f;
   }
 
   .brand,
@@ -44,7 +46,7 @@
   .primary-nav {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    flex: 1;
+    flex: 5 1 0;
     min-width: 0;
     gap: 2px;
   }
@@ -74,10 +76,10 @@
   }
 
   .sidebar-footer {
-    display: block;
-    flex: 0 0 46px;
-    width: 46px;
-    min-width: 46px;
+    display: flex;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
     margin: 0;
     padding: 0;
     border: 0;
@@ -85,19 +87,37 @@
 
   .sidebar-logout {
     width: 100%;
-    height: auto;
+    height: 100%;
     min-height: 52px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    padding: 4px 0;
-    border-radius: 6px;
+    gap: 4px;
+    padding: 4px 2px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: #bcd0c7;
     text-align: center;
     font-size: 9px;
     line-height: 1.1;
+    font-weight: 600;
     white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+
+  .sidebar-logout:hover,
+  .sidebar-logout:focus-visible {
+    border-color: #496b5c;
+    background: #245342;
+    color: #fff;
+  }
+
+  .sidebar-logout:focus-visible {
+    outline: 2px solid #dff06b;
+    outline-offset: -2px;
   }
 
   .sidebar-logout svg {
@@ -268,9 +288,7 @@
   }
 
   .sidebar-footer {
-    flex-basis: 42px;
-    width: 42px;
-    min-width: 42px;
+    min-width: 0;
   }
 
   .nav-item::after,
@@ -282,4 +300,4 @@
     padding-inline: 5px;
     font-size: 12px;
   }
-}
+      }
