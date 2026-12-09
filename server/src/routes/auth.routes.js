@@ -83,7 +83,6 @@ router.post('/register', registrationRateLimit, asyncHandler(async (req, res) =>
 		client.release()
 	}
 
-	await startSession(req, user.id)
 	res.status(201).json({ success: true, data: { id: user.id, fullName: user.full_name, email: user.email } })
 }))
 

@@ -19,7 +19,7 @@ export default function Register() {
 		setSubmitting(true)
 		try {
 			await signUp(values)
-			navigate('/dashboard', { replace: true })
+			navigate('/login', { replace: true })
 		} catch (requestError) {
 			setError(getApiError(requestError))
 		} finally {

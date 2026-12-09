@@ -11,6 +11,7 @@ const [{ default: app }, { default: authRoutes }] = await Promise.all([
 	import('../src/server.js'),
 	import('../src/routes/auth.routes.js'),
 ])
+const { pool } = await import('../src/config/db.js')
 const servers = []
 
 async function listen(targetApp) {
@@ -87,4 +88,46 @@ test('rate limits repeated registration attempts', async () => {
 	})
 
 	assert.equal(limitedResponse.status, 429)
+})
+
+test('creates an account without starting an authenticated session', async () => {
+	const originalConnect = pool.connect
+	let sessionStarted = false
+	pool.connect = async () => ({
+		query: async (sql) => sql.startsWith('INSERT INTO users')
+			? { rows: [{ id: 1, full_name: 'Test User', email: 'test@example.com' }] }
+			: { rows: [] },
+		release() {},
+	})
+
+	const testApp = express()
+	testApp.use(express.json())
+	testApp.use((req, res, next) => {
+		Object.defineProperty(req, 'ip', { value: '192.0.2.1' })
+		req.session = {
+			regenerate() {
+				sessionStarted = true
+			},
+		}
+		next()
+	})
+	testApp.use('/api/v1/auth', authRoutes)
+
+	try {
+		const baseUrl = await listen(testApp)
+		const response = await fetch(`${baseUrl}/api/v1/auth/register`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				fullName: 'Test User',
+				email: 'test@example.com',
+				password: 'unique-password',
+			}),
+		})
+
+		assert.equal(response.status, 201)
+		assert.equal(sessionStarted, false)
+	} finally {
+		pool.connect = originalConnect
+	}
 })
