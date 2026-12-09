@@ -1,11 +1,26 @@
 import { Router } from 'express'
 import bcrypt from 'bcryptjs'
+import { rateLimit } from 'express-rate-limit'
 import { z } from 'zod'
 import { pool } from '../config/db.js'
 import asyncHandler from '../middleware/asyncHandler.js'
 import requireAuth from '../middleware/requireAuth.js'
 
 const router = Router()
+const loginRateLimit = rateLimit({
+	windowMs: 15 * 60 * 1000,
+	limit: 10,
+	standardHeaders: true,
+	legacyHeaders: false,
+	message: { success: false, message: 'Too many sign-in attempts. Try again later.' },
+})
+const registrationRateLimit = rateLimit({
+	windowMs: 60 * 60 * 1000,
+	limit: 5,
+	standardHeaders: true,
+	legacyHeaders: false,
+	message: { success: false, message: 'Too many registration attempts. Try again later.' },
+})
 const credentialsSchema = z.object({
 	email: z.string().email().transform((value) => value.trim().toLowerCase()),
 	password: z.string().min(8),
@@ -21,7 +36,7 @@ function startSession(req, userId) {
 	})
 }
 
-router.post('/register', asyncHandler(async (req, res) => {
+router.post('/register', registrationRateLimit, asyncHandler(async (req, res) => {
 	const parsed = z.object({
 		fullName: z.string().trim().min(2).max(120),
 		email: z.string().email().transform((value) => value.trim().toLowerCase()),
@@ -72,7 +87,7 @@ router.post('/register', asyncHandler(async (req, res) => {
 	res.status(201).json({ success: true, data: { id: user.id, fullName: user.full_name, email: user.email } })
 }))
 
-router.post('/login', asyncHandler(async (req, res) => {
+router.post('/login', loginRateLimit, asyncHandler(async (req, res) => {
 	const parsed = credentialsSchema.safeParse(req.body)
 	if (!parsed.success) {
 		return res.status(400).json({ success: false, message: 'Enter a valid email and a password of at least 8 characters' })

@@ -33,6 +33,10 @@ const allowedOrigins = new Set([
   process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
 ].filter(Boolean))
 
+function isAllowedOrigin(req, origin) {
+  return !origin || allowedOrigins.has(origin) || origin === `${req.protocol}://${req.get('host')}`
+}
+
 if (isProduction) {
   app.set('trust proxy', 1)
 }
@@ -40,14 +44,22 @@ if (isProduction) {
 app.use(helmet())
 app.use(cors((req, callback) => {
   const origin = req.get('Origin')
-  const sameOrigin = origin === `${req.protocol}://${req.get('host')}`
-
   callback(null, {
     credentials: true,
-    origin: !origin || allowedOrigins.has(origin) || sameOrigin,
+    origin: isAllowedOrigin(req, origin),
   })
 }))
-app.use(express.json())
+app.use((req, res, next) => {
+  const origin = req.get('Origin')
+  const isReadOnly = ['GET', 'HEAD', 'OPTIONS'].includes(req.method)
+
+  if (!isReadOnly && origin && !isAllowedOrigin(req, origin)) {
+    return res.status(403).json({ success: false, message: 'Untrusted request origin' })
+  }
+
+  next()
+})
+app.use(express.json({ limit: '100kb' }))
 app.use(async (_req, _res, next) => {
   try {
     await initializeDatabase()
